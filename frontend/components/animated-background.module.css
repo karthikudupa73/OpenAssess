@@ -1,0 +1,181 @@
+/* Fixed full-viewport layer — does not affect document flow or scroll */
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  pointer-events: none;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Animated navy base with subtle color shift */
+.base {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    145deg,
+    #1a2642 0%,
+    #152238 35%,
+    #1a3048 55%,
+    #1a2642 100%
+  );
+  background-size: 200% 200%;
+  animation: base-gradient-shift 12s ease-in-out infinite;
+}
+
+@keyframes base-gradient-shift {
+  0% {
+    background-position: 0% 50%;
+    filter: hue-rotate(0deg) brightness(1);
+  }
+  50% {
+    background-position: 100% 50%;
+    filter: hue-rotate(6deg) brightness(1.04);
+  }
+  100% {
+    background-position: 0% 50%;
+    filter: hue-rotate(-4deg) brightness(1);
+  }
+}
+
+/* Glowing orbs */
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+.orbTeal {
+  background: radial-gradient(
+    circle at center,
+    rgba(13, 148, 136, 0.55) 0%,
+    rgba(13, 148, 136, 0.2) 40%,
+    transparent 70%
+  );
+  filter: blur(72px);
+}
+
+.orbSky {
+  background: radial-gradient(
+    circle at center,
+    rgba(56, 189, 248, 0.5) 0%,
+    rgba(56, 189, 248, 0.18) 42%,
+    transparent 70%
+  );
+  filter: blur(80px);
+}
+
+.orbMixed {
+  background: radial-gradient(
+    circle at center,
+    rgba(13, 148, 136, 0.35) 0%,
+    rgba(56, 189, 248, 0.28) 45%,
+    transparent 72%
+  );
+  filter: blur(88px);
+}
+
+.orb1 {
+  width: min(58vw, 640px);
+  height: min(58vw, 640px);
+  top: -12%;
+  left: -14%;
+  animation: float-orb-1 22s ease-in-out infinite;
+}
+
+.orb2 {
+  width: min(52vw, 560px);
+  height: min(52vw, 560px);
+  top: 38%;
+  right: -18%;
+  animation: float-orb-2 18s ease-in-out infinite;
+}
+
+.orb3 {
+  width: min(48vw, 520px);
+  height: min(48vw, 520px);
+  bottom: -16%;
+  left: 22%;
+  animation: float-orb-3 20s ease-in-out infinite;
+}
+
+.orb4 {
+  width: min(44vw, 480px);
+  height: min(44vw, 480px);
+  top: 8%;
+  right: 28%;
+  animation: float-orb-4 16s ease-in-out infinite;
+}
+
+@keyframes float-orb-1 {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(8vw, 6vh) scale(1.06);
+  }
+  66% {
+    transform: translate(4vw, 12vh) scale(0.96);
+  }
+}
+
+@keyframes float-orb-2 {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  40% {
+    transform: translate(-10vw, -8vh) scale(1.08);
+  }
+  70% {
+    transform: translate(-5vw, 4vh) scale(0.94);
+  }
+}
+
+@keyframes float-orb-3 {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(6vw, -10vh) scale(1.05);
+  }
+}
+
+@keyframes float-orb-4 {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  25% {
+    transform: translate(-6vw, 8vh) scale(1.04);
+  }
+  75% {
+    transform: translate(8vw, -4vh) scale(0.97);
+  }
+}
+
+/* Dot-grid overlay */
+.gridOverlay {
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Ccircle cx='1' cy='1' r='1' fill='rgba(255%2C255%2C255%2C0.35)'/%3E%3C/svg%3E");
+  background-size: 28px 28px;
+}
+
+/* Soft vignette for depth */
+.vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 85% 75% at 50% 45%,
+    transparent 35%,
+    rgba(26, 38, 66, 0.45) 100%
+  );
+  pointer-events: none;
+}
