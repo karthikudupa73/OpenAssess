@@ -5,19 +5,63 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 import {
+  IconBookOpen,
+  IconBuilding,
+  IconCalendar,
+  IconCertificate,
+  IconChartBar,
   IconClipboard,
   IconDashboard,
   IconPortfolio,
+  IconSettings,
+  IconShield,
+  IconSparkles,
+  IconVideo,
 } from "@/components/icons";
 import { useAuth } from "@/contexts/auth-context";
 import { getInitials } from "@/lib/auth";
 
-const navItems = [
+type NavItem = {
+  label: string;
+  href: string;
+  icon: React.ComponentType<{ className?: string }>;
+};
+
+const studentNavItems: NavItem[] = [
   { label: "Dashboard", href: "/dashboard", icon: IconDashboard },
   { label: "Assessments", href: "/dashboard/assessment", icon: IconClipboard },
+  { label: "Analytics", href: "/dashboard/analytics", icon: IconChartBar },
+  { label: "Certificates", href: "/dashboard/certificates", icon: IconCertificate },
   { label: "Portfolio", href: "/dashboard/portfolio", icon: IconPortfolio },
-  { label: "Remediation", href: "/dashboard/remediation", icon: IconClipboard },
-] as const;
+  { label: "Adaptive", href: "/dashboard/adaptive", icon: IconSparkles },
+  { label: "Remediation", href: "/dashboard/remediation", icon: IconBookOpen },
+  { label: "Tutors", href: "/dashboard/tutors", icon: IconCalendar },
+  { label: "Video Recordings", href: "/dashboard/recordings", icon: IconVideo },
+  { label: "Settings", href: "/dashboard/settings", icon: IconSettings },
+];
+
+const adminNavItems: NavItem[] = [
+  { label: "Dashboard", href: "/dashboard", icon: IconDashboard },
+  { label: "Admin Panel", href: "/dashboard/admin", icon: IconShield },
+  { label: "Question Papers", href: "/dashboard/admin/exam-criteria", icon: IconClipboard },
+  { label: "Assessments", href: "/dashboard/assessment", icon: IconClipboard },
+  { label: "Analytics", href: "/dashboard/analytics", icon: IconChartBar },
+  { label: "Certificates", href: "/dashboard/certificates", icon: IconCertificate },
+  { label: "Proctoring", href: "/dashboard/proctoring", icon: IconShield },
+  { label: "Settings", href: "/dashboard/settings", icon: IconSettings },
+];
+
+const employerNavItems: NavItem[] = [
+  { label: "Dashboard", href: "/dashboard", icon: IconDashboard },
+  { label: "Verify Candidates", href: "/dashboard/employer", icon: IconBuilding },
+  { label: "Settings", href: "/dashboard/settings", icon: IconSettings },
+];
+
+const tutorNavItems: NavItem[] = [
+  { label: "Dashboard", href: "/dashboard", icon: IconDashboard },
+  { label: "My Sessions", href: "/dashboard/tutors", icon: IconCalendar },
+  { label: "Settings", href: "/dashboard/settings", icon: IconSettings },
+];
 
 const ROLE_BADGE: Record<string, { label: string; color: string }> = {
   student: { label: "Student", color: "bg-indigo-100 text-indigo-700" },
@@ -27,12 +71,18 @@ const ROLE_BADGE: Record<string, { label: string; color: string }> = {
   admin: { label: "Admin", color: "bg-slate-200 text-slate-700" },
 };
 
-function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
+function NavLinks({
+  items,
+  onNavigate,
+}: {
+  items: NavItem[];
+  onNavigate?: () => void;
+}) {
   const pathname = usePathname();
 
   return (
-    <nav className="flex flex-col gap-1 px-3">
-      {navItems.map((item) => {
+    <nav className="flex flex-col gap-1 px-3" aria-label="Main navigation">
+      {items.map((item) => {
         const isActive =
           item.href === "/dashboard"
             ? pathname === "/dashboard"
@@ -44,10 +94,10 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
             key={item.href}
             href={item.href}
             onClick={onNavigate}
-            className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+            className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
               isActive
-                ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/25"
-                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                ? "bg-slate-900 text-white shadow-sm"
+                : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
             }`}
           >
             <Icon
@@ -70,10 +120,19 @@ export function DashboardSidebar() {
   const role = user?.role ?? "student";
   const roleBadge = ROLE_BADGE[role] ?? ROLE_BADGE.student;
 
+  const navItems =
+    role === "admin"
+      ? adminNavItems
+      : role === "employer"
+        ? employerNavItems
+        : role === "tutor"
+          ? tutorNavItems
+          : studentNavItems;
+
   return (
     <>
       <div className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 lg:hidden">
-        <BrandLogo href="/dashboard" subtitle="Student Portal" />
+        <BrandLogo href="/dashboard" subtitle="Portal" />
         <button
           type="button"
           onClick={() => setMobileOpen(true)}
@@ -84,22 +143,22 @@ export function DashboardSidebar() {
         </button>
       </div>
 
-      {mobileOpen ? (
+      {mobileOpen && (
         <button
           type="button"
           className="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm lg:hidden"
           aria-label="Close navigation menu"
           onClick={() => setMobileOpen(false)}
         />
-      ) : null}
+      )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-slate-200 bg-white transition-transform duration-200 lg:static lg:z-auto lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-slate-200 bg-white transition-transform duration-200 lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:translate-x-0 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         <div className="hidden border-b border-slate-100 px-5 py-6 lg:block">
-          <BrandLogo href="/dashboard" subtitle="Student Portal" />
+          <BrandLogo href="/dashboard" subtitle="Portal" />
         </div>
 
         <div className="flex items-center justify-between border-b border-slate-100 px-4 py-4 lg:hidden">
@@ -114,34 +173,32 @@ export function DashboardSidebar() {
           </button>
         </div>
 
-        <div className="flex-1 py-5">
-          <NavLinks onNavigate={() => setMobileOpen(false)} />
+        <div className="flex-1 overflow-y-auto py-5">
+          <NavLinks items={navItems} onNavigate={() => setMobileOpen(false)} />
         </div>
 
         <div className="border-t border-slate-100 p-4">
-          <Link
-            href="/dashboard/profile"
-            className="flex items-center gap-3 rounded-xl bg-slate-50 p-3 transition hover:bg-slate-100"
-          >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-sm font-bold text-white">
+          <div className="flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 p-2">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-900 text-sm font-semibold text-white">
               {initials}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-slate-900">
-                {user?.full_name ?? firstName}
-              </p>
-              <span className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold ${roleBadge.color}`}>
+              <p className="truncate text-sm font-semibold text-slate-900">{firstName}</p>
+              <span
+                className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${roleBadge.color}`}
+              >
                 {roleBadge.label}
               </span>
             </div>
-          </Link>
-          <button
-            type="button"
-            onClick={logout}
-            className="mt-3 block w-full rounded-lg px-3 py-2 text-center text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
-          >
-            Sign out
-          </button>
+            <button
+              type="button"
+              onClick={logout}
+              className="shrink-0 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+              aria-label="Sign out"
+            >
+              Exit
+            </button>
+          </div>
         </div>
       </aside>
     </>
